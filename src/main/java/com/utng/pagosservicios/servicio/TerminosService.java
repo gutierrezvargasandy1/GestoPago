@@ -13,8 +13,8 @@ import java.util.List;
 @Service
 public class TerminosService {
 
-    public static final String VERSION = "1.0";
-    public static final LocalDate VIGENTES_DESDE = LocalDate.of(2026, 11, 26);
+    public static final String VERSION = "1.1";
+    public static final LocalDate VIGENTES_DESDE = LocalDate.of(2026, 12, 7);
 
     public record Seccion(String titulo, String texto) {
     }
@@ -30,8 +30,12 @@ public class TerminosService {
                             + "desde la app móvil con la misma cuenta."),
             new Seccion("2. Tu cuenta",
                     "Te registras con tu correo electrónico y una contraseña de al menos 8 caracteres con letras "
-                            + "y números. Eres responsable de mantener en secreto tu contraseña y el dispositivo "
-                            + "donde tienes tu app autenticadora. Los datos que proporciones deben ser verdaderos."),
+                            + "y números. Para abrir una cuenta debes ser mayor de edad e identificarte con tu nombre "
+                            + "completo, fecha de nacimiento, CURP, RFC, teléfono y domicilio. Revisamos que tu CURP "
+                            + "sea válida y que coincida con tu fecha de nacimiento y tu RFC; una CURP o un RFC solo "
+                            + "pueden tener una cuenta. Eres responsable de mantener en secreto tu contraseña y el "
+                            + "dispositivo donde tienes tu app autenticadora. Los datos que proporciones deben ser "
+                            + "verdaderos."),
             new Seccion("3. Seguridad y sesiones",
                     "Para entrar se pide un segundo factor: un código de 6 dígitos de una app autenticadora, "
                             + "que se valida en el servidor. Solo puedes tener una sesión activa a la vez, en la web "
@@ -54,11 +58,13 @@ public class TerminosService {
                             + "sistema y no se realiza ninguna recarga ni pago real. La app lo indica con un aviso "
                             + "visible."),
             new Seccion("7. Tus datos",
-                    "Guardamos tu nombre, tu correo, la contraseña cifrada (nunca en texto plano), la clave de tu "
-                            + "doble factor, el registro de tus sesiones y tus operaciones. Se usan solo para operar "
-                            + "tu cuenta y no se comparten con terceros, salvo los datos de cada compra que necesita "
-                            + "el proveedor para procesarla. Puedes consultar y editar tu nombre, correo y contraseña "
-                            + "desde la sección Cuenta."),
+                    "Guardamos tu nombre, fecha de nacimiento, CURP, RFC, teléfono, domicilio y correo, la "
+                            + "contraseña cifrada (nunca en texto plano), la clave de tu doble factor, el registro de "
+                            + "tus sesiones y tus operaciones. Se usan solo para identificarte y operar tu cuenta, y no "
+                            + "se comparten con terceros, salvo los datos de cada compra que necesita el proveedor para "
+                            + "procesarla. En los registros técnicos del sistema tu CURP, RFC y teléfono aparecen "
+                            + "enmascarados. Puedes consultar y corregir tus datos personales, domicilio, correo y "
+                            + "contraseña desde la sección Cuenta."),
             new Seccion("8. Uso permitido",
                     "No está permitido usar la plataforma para fines ilícitos, intentar acceder a cuentas ajenas ni "
                             + "alterar su funcionamiento. Podemos suspender cuentas que incumplan estos términos."),

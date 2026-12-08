@@ -1,6 +1,8 @@
 package com.utng.pagosservicios.servicio;
 
 import com.utng.pagosservicios.dominio.cliente.Cliente;
+import com.utng.pagosservicios.dominio.cliente.DatosPersonales;
+import com.utng.pagosservicios.dominio.cliente.Domicilio;
 import com.utng.pagosservicios.dominio.cuenta.Cuenta;
 import com.utng.pagosservicios.repositorio.ClienteRepository;
 import com.utng.pagosservicios.repositorio.CuentaRepository;
@@ -20,12 +22,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
 /**
  * Datos del cliente autenticado (lo que las apps necesitan para comprar) y la
- * edicion de su perfil: nombre, correo y contrasena.
+ * edicion de su perfil: datos personales (nombre, CURP, RFC, telefono),
+ * domicilio, correo y contrasena.
  */
 @Service
 public class PerfilService {
@@ -41,15 +46,21 @@ public class PerfilService {
     private final CuentaRepository cuentas;
     private final SesionService sesiones;
     private final PasswordEncoder codificador;
+    private final ValidadorIdentidad identidad;
+    private final UnicidadClientes unicidad;
+    private final Clock reloj;
     private final boolean modoDemostracion;
 
     public PerfilService(ClienteRepository clientes, CuentaRepository cuentas, SesionService sesiones,
-                         PasswordEncoder codificador,
-                         @Value("${pagos.demostracion.activa:false}") boolean modoDemostracion) {
+                         PasswordEncoder codificador, ValidadorIdentidad identidad, UnicidadClientes unicidad,
+                         Clock reloj, @Value("${pagos.demostracion.activa:false}") boolean modoDemostracion) {
         this.clientes = clientes;
         this.cuentas = cuentas;
         this.sesiones = sesiones;
         this.codificador = codificador;
+        this.identidad = identidad;
+        this.unicidad = unicidad;
+        this.reloj = reloj;
         this.modoDemostracion = modoDemostracion;
     }
 
@@ -58,10 +69,30 @@ public class PerfilService {
         return armar(cliente(usuario), sid);
     }
 
+    /**
+     * Nombre, apellidos, fecha de nacimiento, CURP, RFC y telefono. Se validan
+     * igual que en el registro; la CURP y el RFC no pueden ser de otro cliente.
+     */
     @Transactional
-    public Perfil actualizarNombre(String usuario, String sid, String nombre) {
+    public Perfil actualizarDatosPersonales(String usuario, String sid, DatosPersonales datos) {
         Cliente cliente = cliente(usuario);
-        cliente.cambiarNombre(nombre.strip());
+        identidad.validar(datos);
+        unicidad.exigirLibres(datos.curp(), datos.rfc(), cliente.getId());
+        cliente.actualizarDatosPersonales(datos, Instant.now(reloj));
+        try {
+            clientes.saveAndFlush(cliente);
+        } catch (DataIntegrityViolationException e) {
+            throw unicidad.conflicto(e);
+        }
+        log.info("El cliente {} actualizo sus datos personales", cliente.getId());
+        return armar(cliente, sid);
+    }
+
+    @Transactional
+    public Perfil actualizarDomicilio(String usuario, String sid, Domicilio domicilio) {
+        Cliente cliente = cliente(usuario);
+        cliente.actualizarDomicilio(identidad.validar(domicilio), Instant.now(reloj));
+        log.info("El cliente {} actualizo su domicilio", cliente.getId());
         return armar(cliente, sid);
     }
 

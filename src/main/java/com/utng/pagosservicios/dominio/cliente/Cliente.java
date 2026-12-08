@@ -1,6 +1,7 @@
 package com.utng.pagosservicios.dominio.cliente;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -9,6 +10,7 @@ import jakarta.persistence.Table;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "cliente")
@@ -60,6 +62,35 @@ public class Cliente {
     @Column(name = "terminos_aceptados_en")
     private Instant terminosAceptadosEn;
 
+    // Datos personales (V6). Las cuentas anteriores a V6 los tienen en null hasta
+    // que el cliente los completa desde su perfil.
+    @Column(length = 100)
+    private String nombres;
+
+    @Column(name = "primer_apellido", length = 100)
+    private String primerApellido;
+
+    @Column(name = "segundo_apellido", length = 100)
+    private String segundoApellido;
+
+    @Column(name = "fecha_nacimiento")
+    private LocalDate fechaNacimiento;
+
+    @Column(length = 18)
+    private String curp;
+
+    @Column(length = 13)
+    private String rfc;
+
+    @Column(length = 10)
+    private String telefono;
+
+    @Embedded
+    private Domicilio domicilio;
+
+    @Column(name = "datos_actualizados_en")
+    private Instant datosActualizadosEn;
+
     protected Cliente() {
         // requerido por JPA
     }
@@ -110,8 +141,28 @@ public class Cliente {
         this.terminosAceptadosEn = momento;
     }
 
-    public void cambiarNombre(String nuevoNombre) {
-        this.nombre = nuevoNombre;
+    /** Reemplaza identificacion y contacto; el nombre que se muestra se arma con nombres y apellidos. */
+    public void actualizarDatosPersonales(DatosPersonales datos, Instant momento) {
+        this.nombres = datos.nombres();
+        this.primerApellido = datos.primerApellido();
+        this.segundoApellido = datos.segundoApellido();
+        this.fechaNacimiento = datos.fechaNacimiento();
+        this.curp = datos.curp();
+        this.rfc = datos.rfc();
+        this.telefono = datos.telefono();
+        this.nombre = datos.nombreCompleto();
+        this.datosActualizadosEn = momento;
+    }
+
+    public void actualizarDomicilio(Domicilio nuevo, Instant momento) {
+        this.domicilio = nuevo;
+        this.datosActualizadosEn = momento;
+    }
+
+    /** Identificacion, contacto y domicilio completos (como los exige el registro). */
+    public boolean datosCompletos() {
+        return nombres != null && primerApellido != null && fechaNacimiento != null && curp != null
+                && rfc != null && telefono != null && domicilio != null && domicilio.completo();
     }
 
     /** El usuario (correo) es el subject del JWT: quien lo cambia debe volver a iniciar sesion. */
@@ -169,5 +220,42 @@ public class Cliente {
 
     public Instant getTerminosAceptadosEn() {
         return terminosAceptadosEn;
+    }
+
+    public String getNombres() {
+        return nombres;
+    }
+
+    public String getPrimerApellido() {
+        return primerApellido;
+    }
+
+    public String getSegundoApellido() {
+        return segundoApellido;
+    }
+
+    public LocalDate getFechaNacimiento() {
+        return fechaNacimiento;
+    }
+
+    public String getCurp() {
+        return curp;
+    }
+
+    public String getRfc() {
+        return rfc;
+    }
+
+    public String getTelefono() {
+        return telefono;
+    }
+
+    /** null si el cliente todavia no registra su domicilio. */
+    public Domicilio getDomicilio() {
+        return domicilio;
+    }
+
+    public Instant getDatosActualizadosEn() {
+        return datosActualizadosEn;
     }
 }

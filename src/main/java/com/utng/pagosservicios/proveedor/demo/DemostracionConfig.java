@@ -12,7 +12,7 @@ import java.time.Duration;
 
 /**
  * Activa el proveedor de demostracion con pagos.demostracion.activa=true (perfil
- * "demo"). @Primary: PagoService y la conciliacion lo usan en lugar de GestoPago,
+ * "demostracion"). @Primary: PagoService y la conciliacion lo usan en lugar de GestoPago,
  * sin tocar su configuracion.
  */
 @Configuration

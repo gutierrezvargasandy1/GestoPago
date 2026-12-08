@@ -12,6 +12,7 @@ El objetivo no es solo consumir el endpoint. La API garantiza que **nunca se cob
 |---|---|
 | Validar servicio, producto y monto | Catálogo sincronizado a diario con `getProductList` (máx. 3 llamadas por día): monto fijo o rango, formato de referencia. El monto del cliente nunca se acepta sin contrastarlo. |
 | Identidad y autorización | JWT propio (HS256), scope `pagos`, la cuenta debe pertenecer al cliente y el permiso se vuelve a revisar en base de datos. |
+| Alta de clientes (KYC) | Correo, contraseña, nombre y apellidos, fecha de nacimiento, **CURP** (formato de RENAPO y dígito verificador), **RFC** con homoclave, teléfono de 10 dígitos y domicilio. Se exige mayoría de edad y que CURP, RFC y fecha coincidan; CURP y RFC son únicos (`409`). Todo se puede corregir desde el perfil. |
 | Cuenta activa, saldo y límite diario | Se validan **con la cuenta bloqueada** (`SELECT … FOR UPDATE`). |
 | Sin cargos duplicados | `Idempotency-Key` + huella SHA-256 + `UNIQUE` en base de datos; UPC único por operación ante el proveedor. |
 | Concurrencia | Bloqueo pesimista por cuenta, `@Version` como segunda red y `CHECK (saldo >= 0)` como última. |
@@ -99,7 +100,7 @@ docker compose up -d                 # PostgreSQL local + simulador
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
-El perfil `demo` = `datos-demo` + `simulador`. Importa en Postman `postman/pagos-servicios.postman_collection.json` y ejecuta las peticiones en orden.
+El perfil `demo` = `datos-demo` + `simulador` (solo para tu equipo: crea usuarios con contraseña conocida). Para un despliegue público sin GestoPago usa el perfil **`demostracion`**: las compras las resuelve un proveedor de demostración dentro del backend y la app muestra un aviso. Importa en Postman `postman/pagos-servicios.postman_collection.json` y ejecuta las peticiones en orden.
 
 **El simulador decide por la terminación del teléfono o la referencia:**
 
@@ -131,7 +132,12 @@ curl -i -X POST localhost:8080/api/v1/pagos \
 
 | Método | Ruta | Autenticación | Descripción |
 |---|---|---|---|
-| `POST` | `/api/v1/auth/token` | — | Login. Devuelve un JWT de 15 min |
+| `POST` | `/api/v1/auth/registro` | — | Alta: correo, contraseña, `datosPersonales`, `domicilio` y `aceptaTerminos` |
+| `POST` | `/api/v1/auth/token` | — | Login (paso 1). Después `POST /api/v1/auth/2fa` con el código de 6 dígitos |
+| `GET` | `/api/v1/perfil` | JWT | Datos personales, domicilio, cuenta, saldo y sesión |
+| `PUT` | `/api/v1/perfil` | JWT | Edita nombre, apellidos, fecha de nacimiento, CURP, RFC y teléfono |
+| `PUT` | `/api/v1/perfil/domicilio` | JWT | Edita el domicilio |
+| `PUT` | `/api/v1/perfil/correo` · `/contrasena` | JWT | Cambia correo (cierra la sesión) o contraseña; piden la contraseña actual |
 | `GET` | `/api/v1/catalogo/servicios` | JWT | Servicios disponibles |
 | `GET` | `/api/v1/catalogo/servicios/{idServicio}/productos` | JWT | Productos, modalidad y reglas de monto |
 | `POST` | `/api/v1/pagos` | JWT + scope `pagos` + `Idempotency-Key` | Pagar un servicio |

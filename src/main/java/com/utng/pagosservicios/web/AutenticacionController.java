@@ -37,11 +37,15 @@ public class AutenticacionController {
         this.registro = registro;
     }
 
-    /** Alta de cliente (correo + aceptacion de terminos) con su cuenta. Despues se inicia sesion con POST /token. */
+    /**
+     * Alta de cliente con su cuenta: correo, contrasena, datos personales (CURP,
+     * RFC, telefono), domicilio y aceptacion de terminos. Despues se inicia sesion
+     * con POST /token.
+     */
     @PostMapping("/registro")
     public ResponseEntity<RegistroResponse> registrar(@Valid @RequestBody RegistroRequest solicitud) {
         RegistroService.ClienteRegistrado registrado =
-                registro.registrar(solicitud.correo(), solicitud.password(), solicitud.nombre(), TerminosService.VERSION);
+                registro.registrar(solicitud.aNuevoCliente(), TerminosService.VERSION);
         return ResponseEntity.status(HttpStatus.CREATED).body(RegistroResponse.de(registrado));
     }
 

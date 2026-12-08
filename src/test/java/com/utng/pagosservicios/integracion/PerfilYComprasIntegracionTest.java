@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Edicion del perfil y busqueda de compras en cualquier estado. */
+/** Correo, contrasena y busqueda de compras en cualquier estado. */
 class PerfilYComprasIntegracionTest extends IntegracionBase {
 
     private static final String CORREO = "ana@correo.com";
@@ -35,14 +35,6 @@ class PerfilYComprasIntegracionTest extends IntegracionBase {
         return mvc.perform(get("/api/v1/pagos" + parametros).header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
     }
 
-    @Test
-    void editaElNombreYLoDevuelveEnElPerfil() throws Exception {
-        put("/api/v1/perfil", "{\"nombre\":\"  Ana Lopez Ruiz  \"}")
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.nombre").value("Ana Lopez Ruiz"))
-                .andExpect(jsonPath("$.correo").value(CORREO))
-                .andExpect(jsonPath("$.modoDemostracion").value(false));
-    }
 
     @Test
     void cambiarLaContrasenaExigeLaActual() throws Exception {

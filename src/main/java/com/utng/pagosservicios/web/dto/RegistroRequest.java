@@ -1,6 +1,8 @@
 package com.utng.pagosservicios.web.dto;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
+import com.utng.pagosservicios.servicio.RegistroService.NuevoCliente;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -13,8 +15,9 @@ import jakarta.validation.constraints.Size;
  * pagos habilitados, saldo y limite los fija el servidor. Cualquier campo extra
  * ("activo", "saldo"...) se rechaza con 400 (fail-on-unknown-properties).
  *
- * <p>El usuario es el correo electronico. Sin aceptar los terminos y
- * condiciones no se crea la cuenta.
+ * <p>El usuario es el correo electronico. Como en cualquier gestor de pagos se
+ * piden datos de identificacion (nombre, fecha de nacimiento, CURP, RFC),
+ * telefono y domicilio. Sin aceptar los terminos y condiciones no se crea la cuenta.
  */
 public record RegistroRequest(
         @JsonAlias("usuario")
@@ -30,18 +33,26 @@ public record RegistroRequest(
                 message = "La contraseña debe incluir al menos una letra y un número")
         String password,
 
-        @NotBlank(message = "El nombre es obligatorio")
-        @Size(max = 200, message = "Nombre demasiado largo")
-        String nombre,
+        @NotNull(message = "Faltan tus datos personales")
+        @Valid
+        DatosPersonalesRequest datosPersonales,
+
+        @NotNull(message = "Falta tu domicilio")
+        @Valid
+        DomicilioRequest domicilio,
 
         @NotNull(message = "Debes aceptar los términos y condiciones")
         @AssertTrue(message = "Debes aceptar los términos y condiciones")
         Boolean aceptaTerminos) {
 
+    public NuevoCliente aNuevoCliente() {
+        return new NuevoCliente(correo, password, datosPersonales.aDominio(), domicilio.aDominio());
+    }
+
     /** El toString generado de un record imprimiria la contrasena. */
     @Override
     public String toString() {
-        return "RegistroRequest[correo=" + correo + ", password=****, nombre=" + nombre
+        return "RegistroRequest[correo=" + correo + ", password=****, datosPersonales=" + datosPersonales
                 + ", aceptaTerminos=" + aceptaTerminos + "]";
     }
 }

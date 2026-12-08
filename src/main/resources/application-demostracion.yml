@@ -1,4 +1,8 @@
-# Perfil "demo" (SPRING_PROFILES_ACTIVE=demo).
+# Perfil "demostracion" (SPRING_PROFILES_ACTIVE=demostracion).
+#
+# OJO: no confundir con el grupo "demo" (datos-demo + simulador) de
+# application.yml, que ademas carga usuarios de ejemplo con contrasena conocida.
+# En un despliegue publico (Render) se usa solo "demostracion".
 #
 # Para cuando GestoPago no esta disponible: las compras las resuelve un proveedor
 # de demostracion dentro del mismo backend (no hace falta otro servicio) y el
